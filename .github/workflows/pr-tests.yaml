@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 
 jobs:
   pre-commit:
@@ -12,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
       - uses: j178/prek-action@e98a699c41eb69ab013a45817a0406469a748f8d # v2.0.5
 
   tests:
@@ -25,6 +30,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
       # Rust 1.99.1 from nora raw (packages.maestra.io, issues-maestra#1649), not rustup from
       # static.rust-lang.org: the tarballs of maestra-io/dockerfiles .github/raw-uploads/rust.txt
       # (sha256 = the release's channel manifest hash), installed with their own install.sh,
@@ -129,6 +136,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
       # Rust 1.99.1 from nora raw (packages.maestra.io, issues-maestra#1649), not rustup from
       # static.rust-lang.org: the tarballs of maestra-io/dockerfiles .github/raw-uploads/rust.txt
       # (sha256 = the release's channel manifest hash), installed with their own install.sh,
@@ -291,7 +300,9 @@ jobs:
           echo "ID=$ID   IP=$IP"
           docker logs $ID
       - name: Test connectivity
-        run: curl "http://${{ steps.start-container-image.outputs.container-ip }}:8000"
+        env:
+          CONTAINER_IP: ${{ steps.start-container-image.outputs.container-ip }}
+        run: curl "http://${CONTAINER_IP}:8000"
       - name: Run OCI Distribution Spec conformance tests
         uses: opencontainers/distribution-spec@a139cc423184af6078077b9b7ee336eddbd03f8f # v1.1.1
         env:
@@ -325,6 +336,8 @@ jobs:
           path: /tmp
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
       - name: Set up Helm
         uses: maestra-io/github-actions/setup-helm-nora@f40b5191253ae7e28c10836989a77255666141e4 # v1.104.0
         with:
@@ -362,7 +375,9 @@ jobs:
         run: |
           kubectl wait --for condition=ready pod/trow-test-0 --timeout=300s
       - name: Pull proxied image from trow
-        run: podman pull --tls-verify=false ${{ steps.get-ip.outputs.ip }}:30000/f/packages.maestra.io/docker-hub/library/nginx:alpine
+        env:
+          NODE_IP: ${{ steps.get-ip.outputs.ip }}
+        run: podman pull --tls-verify=false "${NODE_IP}:30000/f/packages.maestra.io/docker-hub/library/nginx:alpine"
       - if: always()
         name: Export pod logs
         run: kind export logs kind-logs

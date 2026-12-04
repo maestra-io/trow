@@ -1,0 +1,6 @@
+# Upstream (Trow-Registry/trow) workflows this fork does not run, deleted on purpose (issues-maestra#1858).
+# push.yaml and tag-trow.yaml publish the chart and image to upstream's ghcr.io/trow-registry, which this
+# fork cannot write; our image is built by build-and-push-ecr.yml (ECR, 0.10.0-maestra.*).
+# Whoever merges upstream into main git-rms these paths again and reviews every new upstream workflow.
+.github/workflows/push.yaml
+.github/workflows/tag-trow.yaml

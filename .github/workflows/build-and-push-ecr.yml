@@ -67,13 +67,6 @@ jobs:
           VERSION=$(curl -sf "https://${{ env.TELEPORT_FQDN }}/webapi/find" | jq -r '.auto_update.tools_version // .server_version')
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Teleport binaries
-        if: github.event_name != 'pull_request'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: ${{ runner.tool_cache }}/teleport
-          key: teleport-${{ steps.tp-version.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
-
       - name: Install Teleport
         if: github.event_name != 'pull_request'
         uses: teleport-actions/setup@b638ff596557cc3959eb6b5287d5e58e0c8ac6a6  # v1.1.1
